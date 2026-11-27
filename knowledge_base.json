@@ -1,0 +1,42 @@
+[
+  {
+    "id": "bp_01",
+    "topic": "Blood pressure",
+    "text": "Persistently elevated blood pressure is an important cardiovascular risk factor. A clinical workflow should use the patient's measured blood pressure and clinician assessment rather than treating a single reading as a diagnosis."
+  },
+  {
+    "id": "lipids_01",
+    "topic": "Cholesterol and triglycerides",
+    "text": "Abnormal blood lipid levels are associated with cardiovascular risk. Cholesterol and triglyceride results should be interpreted with the patient's overall cardiovascular profile and treatment history."
+  },
+  {
+    "id": "smoking_01",
+    "topic": "Smoking",
+    "text": "Smoking is a modifiable cardiovascular risk factor. Smoking status can be included as a risk signal and cessation support may be appropriate through clinical care."
+  },
+  {
+    "id": "diabetes_01",
+    "topic": "Diabetes",
+    "text": "Diabetes is associated with increased cardiovascular risk. Risk interpretation should consider diabetes status together with other clinical factors and the patient's management plan."
+  },
+  {
+    "id": "activity_01",
+    "topic": "Physical activity",
+    "text": "Regular physical activity is generally associated with cardiovascular health. Activity patterns should be considered alongside fitness, symptoms, medical history and clinician guidance."
+  },
+  {
+    "id": "weight_01",
+    "topic": "BMI and obesity",
+    "text": "Higher body weight or obesity can be associated with cardiovascular risk. BMI is a screening measure and should not be interpreted alone."
+  },
+  {
+    "id": "history_01",
+    "topic": "Previous heart problems",
+    "text": "A history of previous heart problems is relevant when assessing future cardiovascular risk. For a true recurrence model, the system should also have longitudinal event dates, follow-up measurements and outcomes."
+  },
+  {
+    "id": "explain_01",
+    "topic": "Clinical decision support",
+    "text": "A machine-learning risk score is decision support, not a diagnosis. Predictions should be accompanied by explanations, evidence retrieval, validation checks and clinician review."
+  }
+]
