@@ -21,4 +21,6 @@ dl_poc/data/
 .vscode/
 .pytest_cache/
 desktop.ini
-.DS_Store
+.DS_Storet 
+
+backup_app.py
