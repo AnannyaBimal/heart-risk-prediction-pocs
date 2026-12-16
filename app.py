@@ -34,6 +34,7 @@ ROOT = Path(__file__).resolve().parent
 ART = ROOT / "artifacts"
 
 DATA_PATH = ROOT / "heart_attack_prediction_dataset.csv"
+SMARTWATCH_DATA_PATH = ROOT / "smartwatch_data" / "galaxy_watch4_daywise_simple_1year.csv"
 
 
 # ============================================================
@@ -780,6 +781,116 @@ else:
 
 
 # ============================================================
+# SMARTWATCH DATA INTEGRATION
+# ============================================================
+
+st.divider()
+st.header("⌚ Samsung Galaxy Watch 4 — Daily Data")
+st.caption(
+    "Load a day from your exported watch data. Compatible measurements are "
+    "shown below; only daily average heart rate is mapped to an existing model input."
+)
+
+if SMARTWATCH_DATA_PATH.exists():
+    try:
+        smartwatch_df = pd.read_csv(SMARTWATCH_DATA_PATH)
+        if "local_date" not in smartwatch_df.columns:
+            st.error("The smartwatch CSV must contain a 'local_date' column.")
+        else:
+            smartwatch_df["local_date"] = pd.to_datetime(
+                smartwatch_df["local_date"], errors="coerce"
+            )
+            smartwatch_df = smartwatch_df.dropna(subset=["local_date"])
+            smartwatch_df = smartwatch_df.sort_values("local_date")
+
+            if smartwatch_df.empty:
+                st.warning("No valid dates were found in the smartwatch CSV.")
+            else:
+                date_options = smartwatch_df["local_date"].dt.strftime("%Y-%m-%d").tolist()
+                selected_watch_date = st.selectbox(
+                    "Select a date from your watch export",
+                    date_options,
+                    index=len(date_options) - 1,
+                    key="watch_selected_date"
+                )
+                selected_watch_row = smartwatch_df.loc[
+                    smartwatch_df["local_date"].dt.strftime("%Y-%m-%d") == selected_watch_date
+                ].iloc[0]
+
+                watch_col1, watch_col2, watch_col3, watch_col4 = st.columns(4)
+
+                def watch_metric_value(column, suffix="", decimals=1):
+                    value = selected_watch_row.get(column, np.nan)
+                    if pd.isna(value):
+                        return "No data"
+                    if decimals == 0:
+                        return f"{int(round(float(value))):,}{suffix}"
+                    return f"{float(value):.{decimals}f}{suffix}"
+
+                with watch_col1:
+                    st.metric("Average heart rate", watch_metric_value("heart_rate_mean_bpm", " bpm"))
+                with watch_col2:
+                    st.metric("Steps", watch_metric_value("steps_total", "", 0))
+                with watch_col3:
+                    st.metric("Exercise duration", watch_metric_value("exercise_duration_hours", " hrs", 2))
+                with watch_col4:
+                    sleep_minutes = selected_watch_row.get("sleep_window_minutes", np.nan)
+                    sleep_display = "No data" if pd.isna(sleep_minutes) else f"{float(sleep_minutes) / 60:.2f} hrs"
+                    st.metric("Sleep window", sleep_display)
+
+                has_hr = bool(selected_watch_row.get("has_heart_rate_data", False))
+                if has_hr:
+                    hr_value = selected_watch_row.get("heart_rate_mean_bpm", np.nan)
+                    if pd.notna(hr_value):
+                        st.write(f"**Heart-rate records for this date:** {int(selected_watch_row.get('heart_rate_record_count', 0) or 0)}")
+                        if st.button("Use this day's average heart rate in the patient form", key="apply_watch_heart_rate"):
+                            rounded_hr = int(round(float(hr_value)))
+                            if 40 <= rounded_hr <= 110:
+                                st.session_state["heart_rate"] = rounded_hr
+                                st.success(f"Heart Rate input set to {rounded_hr} bpm. Review it in Patient Information below.")
+                            else:
+                                st.warning(
+                                    f"The recorded average ({rounded_hr} bpm) is outside the existing model input range (40–110 bpm), so it was not copied."
+                                )
+                    else:
+                        st.info("This date is marked as having heart-rate data, but its average is unavailable.")
+                else:
+                    st.info("No heart-rate measurement is available for this date, so no model input can be prefilled.")
+
+                with st.expander("View all available smartwatch measurements for this date"):
+                    display_columns = [
+                        ("heart_rate_min_observed_bpm", "Minimum observed heart rate (bpm)"),
+                        ("heart_rate_max_observed_bpm", "Maximum observed heart rate (bpm)"),
+                        ("exercise_session_count", "Exercise sessions"),
+                        ("movement_activity_level_mean", "Mean movement activity level"),
+                        ("hrv_sdnn_mean_ms", "HRV SDNN mean (ms)"),
+                        ("hrv_rmssd_mean_ms", "HRV RMSSD mean (ms)"),
+                        ("spo2_mean_pct", "SpO2 mean (%)"),
+                        ("respiratory_rate_mean_bpm", "Respiratory rate mean (breaths/min)"),
+                    ]
+                    rows = []
+                    for column, label in display_columns:
+                        value = selected_watch_row.get(column, np.nan)
+                        rows.append({"Measurement": label, "Value": "No data" if pd.isna(value) else round(float(value), 2)})
+                    st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+
+                st.info(
+                    "Mapping note: daily average heart rate can populate the model's Heart Rate field. "
+                    "Daily exercise duration is not converted into weekly exercise hours; steps, movement, "
+                    "HRV, SpO2 and respiratory rate are displayed for reference because they are not "
+                    "features in this trained model. Missing watch measurements are left missing."
+                )
+    except Exception as e:
+        st.error("The smartwatch CSV could not be loaded. Check that it is a valid day-wise export.")
+        st.exception(e)
+else:
+    st.warning(
+        "Smartwatch CSV not found. Place 'galaxy_watch4_daywise_simple_1year.csv' "
+        "inside the project's 'smartwatch_data' folder."
+    )
+
+
+# ============================================================
 # PATIENT INFORMATION
 # ============================================================
 
@@ -842,7 +953,8 @@ with col1:
         min_value=40,
         max_value=110,
         value=75,
-        step=1
+        step=1,
+        key="heart_rate"
     )
 
     # Blood pressure values are typed manually.

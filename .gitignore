@@ -7,19 +7,18 @@ env/
 __pycache__/
 *.py[cod]
 
-# Jupyter
-.ipynb_checkpoints/
+# Personal smartwatch data
+smartwatch_data/
 
-# VS Code
-.vscode/
-
-# Operating system files
-desktop.ini
-.DS_Store
-
-# Generated and source datasets
-dl_poc/data/
+# Dataset
 heart_attack_prediction_dataset.csv
 
-# Pytest cache
+# Deep learning data
+dl_poc/data/
+
+# Other
+.ipynb_checkpoints/
+.vscode/
 .pytest_cache/
+desktop.ini
+.DS_Store
